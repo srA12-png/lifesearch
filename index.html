@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BloodConnect Dashboard</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+
+<body>
+
+  <!-- Login View -->
+  <div id="login-view" class="view-container active">
+    <div class="login-card">
+      <div class="logo-container">
+        <div class="drop-icon">🩸</div>
+        <h2>BloodConnect</h2>
+      </div>
+      <p class="subtitle">Select your role` to continue.</p>
+      <form id="login-form">
+        <!-- User Selection -->
+        <div class="user-selection">
+          <button type="button" class="btn role-btn active" id="ind-btn" data-role="individual">Individual</button>
+          <button type="button" class="btn role-btn" id="org-btn" data-role="organization">Organization</button>
+        </div>
+
+        <!-- Individual Fields -->
+        <div id="individual-fields">
+          <div class="input-group">
+            <label for="phone-input">Mobile Number</label>
+            <input type="tel" id="phone-input" placeholder="10-digit number" pattern="[0-9]{10}" />
+          </div>
+          <div class="input-group">
+            <label for="cert-upload">Health & Blood Group Certificate</label>
+            <input type="file" id="cert-upload" accept=".pdf,.jpg,.png" />
+          </div>
+        </div>
+
+        <!-- Organization Fields -->
+        <div id="organization-fields" class="hidden">
+          <div class="input-group">
+            <label for="org-type">Organization Type</label>
+            <select id="org-type">
+              <option value="" disabled selected>Select Type</option>
+              <option value="Govt Hospital">Govt Hospital</option>
+              <option value="Private Hospital">Private Hospital</option>
+              <option value="NGO/Foundation">NGO/Foundation</option>
+              <option value="Company/College">Company/College</option>
+            </select>
+          </div>
+          <div class="input-group">
+            <label for="org-email">Organization Email</label>
+            <input type="email" id="org-email" placeholder="official@organization.com" />
+          </div>
+
+          <div class="input-group">
+            <label>Authorized Person ID</label>
+            <input type="text" id="admin-id-text" placeholder="Aadhaar / PAN Number" />
+            <input type="file" id="admin-id-file" accept=".pdf,.jpg,.png" />
+            <span style="font-size:0.75rem; color:var(--text-secondary); margin-top:-0.25rem;">Admin ID for account
+              verification.</span>
+          </div>
+
+          <!-- Dynamic Documents Container -->
+          <div id="org-documents-container" class="scrollable-docs"></div>
+        </div>
+
+        <!-- OTP Group -->
+        <div class="input-group hidden" id="otp-group">
+          <label for="otp-input">Enter OTP</label>
+          <input type="text" id="otp-input" placeholder="e.g. 1234" pattern="[0-9]{4}" />
+        </div>
+        <button type="button" class="btn btn-danger" id="get-otp-btn" style="width: 100%;">Get OTP</button>
+        <button type="submit" class="btn btn-danger hidden" id="verify-otp-btn" style="width: 100%;">Verify &
+          Login</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Complete Profile View -->
+  <div id="complete-profile-view" class="view-container hidden">
+    <div class="login-card" style="max-width: 500px;">
+      <div class="logo-container">
+        <div class="drop-icon">🩸</div>
+        <h2>BloodConnect</h2>
+      </div>
+      <p class="subtitle" style="margin-bottom: 2rem;">Please complete your profile to continue.</p>
+      <form id="complete-profile-form">
+        <p id="cp-error" style="color:var(--blood-red); font-size:0.85rem; margin-bottom:1rem; display:none;">⚠️ Please
+          fill in all required fields.</p>
+        <div class="input-group">
+          <label for="nameInput">Full Name</label>
+          <input type="text" id="nameInput" placeholder="e.g. John Doe" />
+        </div>
+        <div class="input-group">
+          <label for="locationInput">Location / City</label>
+          <input type="text" id="locationInput" placeholder="e.g. New Delhi, India" />
+        </div>
+        <div class="input-group">
+          <label for="cp-id">Upload ID Proof</label>
+          <input type="file" id="cp-id" accept=".pdf,.jpg,.png" />
+          <span style="font-size:0.75rem; color:var(--text-secondary); margin-top:-0.25rem; display:block;">Aadhaar,
+            PAN, or Driving License.</span>
+        </div>
+        <button type="button" id="saveProfileBtn" class="btn btn-danger" style="width: 100%; margin-top: 1rem;">Save
+          Profile &
+          Continue</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Dashboard View -->
+  <div id="dashboardSection" class="view-container section hidden">
+    <div class="dashboard-layout">
+
+      <!-- Sidebar -->
+      <aside class="sidebar" id="ind-sidebar">
+        <div class="logo-container">
+          <div class="drop-icon">🩸</div>
+          <h2>BloodConnect</h2>
+        </div>
+        <ul class="nav-menu">
+          <li id="dashboardBtn"><a href="#" class="nav-item active">📊 Dashboard</a></li>
+          <li id="requestBtn"><a href="#" class="nav-item">🩸 Request Blood</a></li>
+          <li id="nearbyBtn"><a href="#" class="nav-item">📍 Nearby Requests</a></li>
+          <li id="activityBtn"><a href="#" class="nav-item">📊 My Activity</a></li>
+          <li id="profileBtn"><a href="#" class="nav-item">👤 Profile</a></li>
+          <li><a href="#" class="nav-item">⚙️ Settings</a></li>
+          <li style="flex-grow:1"></li>
+          <li><a href="#" class="nav-item" id="ind-logout-btn">🚪 Logout</a></li>
+        </ul>
+      </aside>
+
+      <!-- Main Content -->
+      <div class="main-content">
+        <!-- Top Header -->
+        <header id="ind-header" class="top-header">
+          <div class="header-left">
+            <button class="hamburger" id="hamburger-btn">☰</button>
+            <div class="search-bar">
+              <input type="text" placeholder="Search hospitals, blood banks..." />
+            </div>
+          </div>
+          <div class="header-right">
+            <div class="location-selector subtitle" id="header-location">📍 —</div>
+            <button class="icon-btn">
+              🔔<span class="notification-badge"></span>
+            </button>
+            <div class="user-profile">
+              <div class="avatar" id="header-avatar">?</div>
+              <div class="subtitle" style="color:var(--text-primary); font-weight:500;" id="header-username">—</div>
+            </div>
+          </div>
+        </header>
+
+        <!-- Dashboard Overview Grid -->
+        <div id="dashboardOverview">
+          <div class="dashboard-grid">
+
+            <!-- Center Column -->
+            <div class="center-column">
+
+              <!-- Top 3 Cards -->
+              <div class="metrics-row">
+                <div class="metric-card card-red">
+                  <div>
+                    <h3>Emergency Need?</h3>
+                    <p>Find donors immediately.</p>
+                  </div>
+                  <button id="ind-request-blood-btn" class="btn btn-white request-btn">Request Blood</button>
+                </div>
+
+                <div class="metric-card card-green">
+                  <div>
+                    <h3>Available to Donate</h3>
+                    <p id="availability-status">You are Available</p>
+                  </div>
+                  <div class="toggle-switch active" id="available-toggle">
+                    <div class="toggle-circle"></div>
+                  </div>
+                </div>
+
+                <div class="metric-card card-purple">
+                  <div>
+                    <h3>Find Blood Banks</h3>
+                    <p>Check inventory nearby.</p>
+                  </div>
+                  <button class="btn btn-white find-banks-btn">Find Banks</button>
+                </div>
+              </div>
+
+              <!-- My Requests (Dynamically hidden if empty, handled by JS) -->
+              <div class="saas-card" id="my-requests-section">
+                <h3 class="section-title">My Active Requests</h3>
+                <div class="list-container" id="my-requests-list">
+                  <div class="empty-state">No active requests.</div>
+                </div>
+              </div>
+
+              <!-- Nearby Blood Requests (Overview) -->
+              <div class="saas-card">
+                <h3 class="section-title">
+                  Nearby Blood Requests
+                  <span class="view-all go-to-requests-btn"
+                    style="font-size:0.85rem; color:var(--primary-blue); cursor:pointer;">View
+                    All</span>
+                </h3>
+                <div class="list-container" id="dashboard-requests-list">
+                  <!-- Rendered by JS -->
+                </div>
+              </div>
+
+              <!-- Nearby Blood Banks (Overview) -->
+              <div class="saas-card">
+                <h3 class="section-title">Nearby Blood Banks</h3>
+                <div class="list-container" id="dashboard-blood-banks-list">
+                  <!-- Rendered by JS -->
+                </div>
+              </div>
+
+            </div>
+
+            <!-- Right Panel -->
+            <div class="right-panel">
+
+              <!-- My Activity -->
+              <div class="saas-card" id="my-activity-card" style="cursor: pointer; transition: transform 0.2s;">
+                <h3 class="section-title">My Activity <span
+                    style="font-size:0.8rem; color:var(--text-secondary); float:right;">View Details →</span></h3>
+                <div class="stat-grid">
+                  <div class="stat-box">
+                    <h4>4</h4>
+                    <p>Total Donations</p>
+                  </div>
+                  <div class="stat-box">
+                    <h4>1</h4>
+                    <p>Requests</p>
+                  </div>
+                  <div class="stat-box">
+                    <h4>O+</h4>
+                    <p>Blood Group</p>
+                  </div>
+                  <div class="stat-box">
+                    <h4>42</h4>
+                    <p>Days Since Last</p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Rewards & Badges -->
+              <div class="saas-card">
+                <h3 class="section-title">Rewards & Badges</h3>
+                <div class="reward-item">
+                  <div class="badge-icon">🌟</div>
+                  <div>
+                    <h4 style="font-size:0.95rem;">First Donor</h4>
+                    <p style="font-size:0.8rem;">Donated within 1st month</p>
+                  </div>
+                </div>
+                <div class="reward-item">
+                  <div class="badge-icon" style="background:var(--health-green-light); color:var(--health-green);">❤️
+                  </div>
+                  <div>
+                    <h4 style="font-size:0.95rem;">Life Saver</h4>
+                    <p style="font-size:0.8rem;">Saved 3 lives</p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Notifications -->
+              <div class="saas-card">
+                <h3 class="section-title">Recent Notifications</h3>
+                <div>
+                  <div class="notification-item">
+                    <div class="notif-dot"></div>
+                    <div>
+                      <p style="color:var(--text-primary); font-size:0.9rem;">Your request for O+ was fulfilled.</p>
+                      <p style="font-size:0.75rem;">2 hours ago</p>
+                    </div>
+                  </div>
+                  <div class="notification-item">
+                    <div class="notif-dot" style="background:var(--text-secondary);"></div>
+                    <div>
+                      <p style="color:var(--text-primary); font-size:0.9rem;">Blood donation camp at City Hospital.</p>
+                      <p style="font-size:0.75rem;">1 day ago</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Hospital Dashboard View -->
+    <div id="org-dashboard-view" class="view-container hidden">
+      <div class="dashboard-layout">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="org-sidebar">
+          <div class="logo-container">
+            <div class="drop-icon">🩸</div>
+            <h2>BloodConnect</h2>
+          </div>
+          <ul class="nav-menu">
+            <li id="orgDashboardBtn"><a href="#" class="nav-item active">📊 Dashboard</a></li>
+            <li id="orgRequestsBtn"><a href="#" class="nav-item">📍 Requests</a></li>
+            <li id="orgFindBanksBtn"><a href="#" class="nav-item">🔍 Find Blood Banks</a></li>
+            <li id="orgProfileBtn"><a href="#" class="nav-item">👤 Profile</a></li>
+            <li style="flex-grow:1"></li>
+            <li><a href="#" class="nav-item" id="org-logout-btn">🚪 Logout</a></li>
+          </ul>
+        </aside>
+
+        <!-- Main Content -->
+        <div class="main-content">
+          <!-- Top Header -->
+          <header id="org-header" class="top-header">
+            <div class="header-left">
+              <div class="search-bar">
+                <input type="text" placeholder="Search donors, inventory..." />
+              </div>
+            </div>
+            <div class="header-right">
+              <div class="location-selector subtitle" id="org-header-location">📍 —</div>
+              <button class="icon-btn">🔔<span class="notification-badge"></span></button>
+              <div class="user-profile org-dropdown-trigger" style="position: relative;">
+                <div class="avatar" id="org-header-avatar">?</div>
+                <div class="subtitle user-name" style="color:var(--text-primary); font-weight:500;"
+                  id="header-profile-name">Complete Profile</div>
+                <!-- Dropdown Menu -->
+                <div class="dropdown-menu" id="org-dropdown-menu">
+                  <button class="dropdown-item" id="org-view-profile-btn">View Profile</button>
+                  <button class="dropdown-item" id="org-edit-profile-btn">Edit Profile</button>
+                  <button class="dropdown-item" id="org-dropdown-logout-btn">Logout</button>
+                </div>
+              </div>
+            </div>
+          </header>
+
+          <!-- Dashboard Grid -->
+          <div id="orgDashboardSection" style="display:block;">
+          <div class="dashboard-grid">
+            <!-- Center Column -->
+            <div class="center-column">
+
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.5rem;">
+                <h2 id="display-hospital-name">Welcome, City Hospital</h2>
+                <button id="org-request-blood-btn" class="btn btn-danger request-btn">+ CREATE BLOOD REQUEST</button>
+              </div>
+
+              <div class="saas-card">
+                <h3 class="section-title">Active Requests</h3>
+                <div class="list-container" id="hosp-requests-list">
+                  <!-- Rendered by JS -->
+                </div>
+              </div>
+
+              <div class="saas-card">
+                <h3 class="section-title">Current Donors</h3>
+                <div class="list-container" id="hosp-donors-list">
+                  <!-- Rendered by JS -->
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Panel -->
+            <div class="right-panel">
+              <div class="saas-card">
+                <h3 class="section-title">Blood Inventory</h3>
+                <div class="inventory-grid" id="inventory-grid">
+                  <!-- Rendered by JS -->
+                </div>
+              </div>
+
+              <div class="saas-card">
+                <h3 class="section-title">Recent Activity</h3>
+                <div>
+                  <div class="notification-item">
+                    <div class="notif-dot"></div>
+                    <div>
+                      <p style="color:var(--text-primary); font-size:0.9rem;">2 units of O- added to inventory.</p>
+                      <p style="font-size:0.75rem;">1 hour ago</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          </div>
+          </div> <!-- End orgDashboardSection -->
+
+          <div id="orgRequestsSection" style="display:none; padding: 2rem;">
+            <div class="saas-card">
+              <h3 class="section-title">All Requests</h3>
+              <div class="list-container" id="org-all-requests-list">
+                <!-- Rendered by JS -->
+              </div>
+            </div>
+          </div>
+
+          <div id="orgFindBanksSection" style="display:none; padding: 2rem;">
+             <div class="saas-card">
+               <h3 class="section-title">Find Blood Banks</h3>
+               <div class="search-bar" style="margin-bottom: 1rem;">
+                 <input type="text" id="org-bank-search" placeholder="Search by name..." style="width:100%; padding: 0.75rem; border-radius: 0.5rem; border: 1px solid var(--border);" />
+               </div>
+               <div id="org-bank-results" class="list-container"></div>
+             </div>
+          </div>
+
+          <div id="orgProfileSection" style="display:none; padding: 2rem;">
+            <div class="saas-card" style="max-width: 600px; margin: 0 auto;">
+
+              <!-- Display Mode -->
+              <div id="org-profile-display-mode">
+                <div style="display:flex; align-items:center; gap: 2rem; margin-bottom: 2rem;">
+                  <div class="avatar" id="org-profile-big-avatar" style="width: 100px; height: 100px; font-size: 2.5rem;">?</div>
+                  <div>
+                    <h2 id="org-profile-name-display" style="margin-bottom: 0.5rem;">—</h2>
+                    <p class="subtitle" style="margin-bottom: 0;"><span id="org-profile-type-display">Organization</span> •
+                      <span id="org-profile-location-display">—</span>
+                    </p>
+                  </div>
+                </div>
+
+                <h3 class="section-title">Organization Details</h3>
+                <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 2rem;">
+                  <div>
+                    <p class="subtitle">Emergency Contact</p>
+                    <p id="org-profile-contact-display" style="font-size: 1.1rem; font-weight:500;">—</p>
+                  </div>
+                </div>
+
+                <button id="org-edit-profile-btn-main" class="btn btn-outline" style="width:100%;">Edit Profile</button>
+              </div>
+
+              <!-- Edit Mode Form (Hidden initially) -->
+              <form id="org-profile-edit-form" class="hidden">
+                <h3 class="section-title" style="margin-bottom: 1.5rem;">Edit Organization Profile</h3>
+
+                <div class="input-group">
+                  <label>Organization Name</label>
+                  <input type="text" id="edit-org-name" required />
+                </div>
+                <div class="input-group">
+                  <label>Location</label>
+                  <input type="text" id="edit-org-location" required />
+                </div>
+                <div class="input-group">
+                  <label>Emergency Contact</label>
+                  <input type="text" id="edit-org-contact" required />
+                </div>
+
+                <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+                  <button type="button" id="cancel-org-edit-btn" class="btn btn-outline" style="flex: 1;">Cancel</button>
+                  <button type="submit" class="btn btn-danger" style="flex: 2;">Save Changes</button>
+                </div>
+              </form>
+
+            </div>
+          </div>
+
+        </div>
+      </div> <!-- End dashboardOverview / main-content -->
+
+      <!-- Request Blood View -->
+      <div id="requestSection" style="display:none;">
+
+        <div style="padding: 2rem;">
+          <div class="saas-card" style="max-width: 600px; margin: 0 auto;">
+            <h3 class="section-title">Emergency Need? Create a Request</h3>
+            <form id="create-request-form" style="margin-top: 1rem;">
+              <div class="input-group">
+                <label>Blood Group Needed</label>
+                <select id="req-blood-group" required>
+                  <option value="" disabled selected>Select Group</option>
+                  <option value="A+">A+</option>
+                  <option value="A-">A-</option>
+                  <option value="B+">B+</option>
+                  <option value="B-">B-</option>
+                  <option value="O+">O+</option>
+                  <option value="O-">O-</option>
+                  <option value="AB+">AB+</option>
+                  <option value="AB-">AB-</option>
+                </select>
+              </div>
+              <div class="input-group">
+                <label>Hospital / Location</label>
+                <input type="text" id="req-location" placeholder="e.g. Apollo Hospital" required />
+              </div>
+              <div class="input-group">
+                <label>Units Required</label>
+                <input type="number" id="req-units" placeholder="e.g. 2" required min="1" max="10" />
+              </div>
+              <div style="display:flex; gap:1rem; align-items:center;">
+                <input type="checkbox" id="req-urgent" />
+                <label for="req-urgent" style="color:var(--blood-red);">Mark as Urgent</label>
+              </div>
+              <div style="margin-top: 2rem;">
+                <button type="submit" class="btn btn-danger" style="width: 100%;">Broadcast Request</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div> <!-- end requestSection -->
+
+      <!-- Nearby Requests View -->
+      <div id="nearbySection" style="display:none;">
+
+        <div style="padding: 2rem; display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;">
+          <!-- Nearby Blood Requests -->
+          <div class="saas-card" style="margin:0;">
+            <h3 class="section-title">
+              Nearby Blood Requests
+              <span class="view-all" style="font-size:0.85rem; color:var(--primary-blue); cursor:pointer;">View
+                All</span>
+            </h3>
+            <div class="list-container" id="requests-list">
+              <!-- Rendered by JS -->
+            </div>
+          </div>
+
+          <!-- Nearby Blood Banks -->
+          <div class="saas-card" id="blood-banks-section" style="margin:0;">
+            <h3 class="section-title">Nearby Blood Banks</h3>
+            <div class="list-container" id="blood-banks-list">
+              <!-- Rendered by JS -->
+            </div>
+          </div>
+        </div>
+      </div> <!-- end nearbySection -->
+
+      <!-- Profile View -->
+      <div id="profileSection" style="display:none;">
+
+        <div style="padding: 2rem;">
+          <div class="saas-card" style="max-width: 600px; margin: 0 auto;">
+
+            <!-- Display Mode -->
+            <div id="profile-display-mode">
+              <div style="display:flex; align-items:center; gap: 2rem; margin-bottom: 2rem;">
+                <div class="avatar" id="profile-big-avatar" style="width: 100px; height: 100px; font-size: 2.5rem;">?
+                </div>
+                <div>
+                  <h2 id="profile-name-display" style="margin-bottom: 0.5rem;">—</h2>
+                  <p class="subtitle" style="margin-bottom: 0;">Silver Donor • <span
+                      id="profile-location-display">—</span></p>
+                </div>
+              </div>
+
+              <h3 class="section-title">Personal Details</h3>
+              <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 2rem;">
+                <div>
+                  <p class="subtitle">Blood Group</p>
+                  <p id="profile-bg-display" style="font-size: 1.1rem; font-weight:500; color:var(--blood-red);">O+</p>
+                </div>
+                <div>
+                  <p class="subtitle">Phone Number</p>
+                  <p id="profile-phone-display" style="font-size: 1.1rem; font-weight:500;">+91 99999 99999</p>
+                </div>
+              </div>
+
+              <button id="edit-profile-btn" class="btn btn-outline" style="width:100%;">Edit Profile</button>
+            </div>
+
+            <!-- Edit Mode Form (Hidden initially) -->
+            <form id="profile-edit-form" class="hidden">
+              <h3 class="section-title" style="margin-bottom: 1.5rem;">Edit Profile</h3>
+
+              <div class="input-group">
+                <label>Full Name</label>
+                <input type="text" id="edit-profile-name" required />
+              </div>
+
+              <div class="input-group">
+                <label>Location</label>
+                <input type="text" id="edit-profile-location" required />
+              </div>
+
+              <div class="input-group">
+                <label>Blood Group</label>
+                <p id="edit-profile-bg-display"
+                  style="padding: 0.75rem 1rem; background: var(--card-bg); border: 1px solid var(--border); border-radius: 0.5rem; color: var(--blood-red); font-weight: 600; font-size: 1rem; margin: 0;">
+                  O+</p>
+                <span style="font-size:0.75rem; color:var(--text-secondary); margin-top: 0.25rem; display:block;">🔒
+                  Blood group cannot be changed.</span>
+              </div>
+
+              <div class="input-group">
+                <label>Phone Number</label>
+                <input type="tel" id="edit-profile-phone" required />
+              </div>
+
+              <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+                <button type="button" id="cancel-edit-profile-btn" class="btn btn-outline"
+                  style="flex: 1;">Cancel</button>
+                <button type="submit" class="btn btn-danger" style="flex: 2;">Save Changes</button>
+              </div>
+            </form>
+
+          </div>
+        </div>
+      </div> <!-- end profileSection -->
+
+      <!-- Activity View -->
+      <div id="activitySection" style="display:none;">
+
+        <div style="padding: 2rem;">
+          <h2 style="font-size: 1.8rem; margin-bottom: 0.5rem;">Your Impact</h2>
+          <p class="subtitle" style="margin-bottom: 2rem;">You have saved 3 lives so far. Keep it up!</p>
+
+          <!-- Stats Section -->
+          <div style="display: flex; gap: 1.5rem; margin-bottom: 2.5rem;">
+            <div class="saas-card" style="flex: 1;">
+              <h3 class="section-title">Total Units Donated</h3>
+              <h2 style="font-size: 2.5rem; color: var(--blood-red);">4</h2>
+            </div>
+            <div class="saas-card" style="flex: 1;">
+              <h3 class="section-title">Current Rank</h3>
+              <h2 style="font-size: 2rem; color: var(--health-green); display: flex; align-items: center; gap: 0.5rem;">
+                🥈 Silver Donor
+              </h2>
+            </div>
+            <div class="saas-card" style="flex: 1;">
+              <h3 class="section-title">Next Eligibility</h3>
+              <h2 style="font-size: 2rem; color: var(--primary-blue);">14 Days</h2>
+              <p style="font-size: 0.85rem; color: var(--text-secondary); margin-top: 0.25rem;">May 5th, 2026</p>
+            </div>
+          </div>
+
+          <!-- Badges Gallery -->
+          <h3 class="section-title" style="margin-bottom: 1rem;">Badges Gallery</h3>
+          <div class="badges-gallery" style="margin-bottom: 2.5rem;">
+            <div class="badge-item">
+              <div class="badge-icon" style="background:var(--health-green-light); color:var(--health-green);">🌟</div>
+              <h4>First Drop</h4>
+            </div>
+            <div class="badge-item">
+              <div class="badge-icon" style="background:var(--blood-red-light); color:var(--blood-red);">❤️</div>
+              <h4>Life Saver</h4>
+            </div>
+            <div class="badge-item locked">
+              <div class="badge-icon" style="background:var(--border-color); color:var(--text-secondary);">⚔️</div>
+              <h4>Weekend Warrior</h4>
+            </div>
+            <div class="badge-item locked">
+              <div class="badge-icon" style="background:var(--border-color); color:var(--text-secondary);">🏆</div>
+              <h4>Gold Donor</h4>
+            </div>
+          </div>
+
+          <!-- Donation History Table -->
+          <h3 class="section-title" style="margin-bottom: 1rem;">Donation History</h3>
+          <div class="saas-card" style="padding: 0;">
+            <table style="width: 100%; border-collapse: collapse;">
+              <thead>
+                <tr style="border-bottom: 1px solid var(--border-color); background: var(--bg-color);">
+                  <th
+                    style="padding: 1rem; text-align: left; font-weight: 500; color: var(--text-secondary); font-size: 0.85rem; text-transform: uppercase;">
+                    Date</th>
+                  <th
+                    style="padding: 1rem; text-align: left; font-weight: 500; color: var(--text-secondary); font-size: 0.85rem; text-transform: uppercase;">
+                    Location</th>
+                  <th
+                    style="padding: 1rem; text-align: right; font-weight: 500; color: var(--text-secondary); font-size: 0.85rem; text-transform: uppercase;">
+                    Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr style="border-bottom: 1px solid var(--border-color);">
+                  <td style="padding: 1rem;">Mar 10, 2026</td>
+                  <td style="padding: 1rem;">City General Hospital</td>
+                  <td style="padding: 1rem; text-align: right;"><span class="badge badge-success">Verified</span></td>
+                </tr>
+                <tr>
+                  <td style="padding: 1rem;">Jan 05, 2026</td>
+                  <td style="padding: 1rem;">Metro Care Center</td>
+                  <td style="padding: 1rem; text-align: right;"><span class="badge badge-success">Verified</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div> <!-- end activitySection -->
+    </div> <!-- end main-content -->
+  </div> <!-- end dashboard-layout -->
+  </div> <!-- end dashboardSection view-container -->
+
+  <!-- Matching Donors Modal -->
+  <div id="matching-donors-modal" class="modal-overlay hidden">
+    <div class="modal-content" style="max-width: 600px;">
+      <h2 style="display:flex; justify-content:space-between; align-items:center;">
+        Matching Donors
+        <button type="button" class="btn btn-outline" id="close-donors-btn" style="padding:0.25rem 0.5rem;">✕</button>
+      </h2>
+      <p class="subtitle" id="matching-subtitle" style="margin-bottom: 1rem;">Found 0 donors</p>
+      <div class="list-container" id="matching-donors-list" style="max-height: 400px; overflow-y:auto;"></div>
+    </div>
+  </div>
+
+  <!-- Supervisor Setup Modal -->
+  <div id="supervisor-setup-modal" class="modal-overlay hidden">
+    <div class="modal-content" style="max-width: 500px;">
+      <h2>Supervisor Setup</h2>
+      <p class="subtitle" style="margin-bottom: 1.5rem;">Please complete the setup to continue.</p>
+      <form id="supervisor-setup-form">
+        <div class="input-group">
+          <label>Supervisor Name</label>
+          <input type="text" id="setup-supervisor-name" required />
+        </div>
+        <div class="input-group">
+          <label>Location</label>
+          <input type="text" id="setup-location" required />
+        </div>
+        <div class="input-group">
+          <label>Emergency Contact</label>
+          <input type="tel" id="setup-emergency-contact" required />
+        </div>
+        <div class="input-group">
+          <label>Upload Supervisor Aadhaar/PAN</label>
+          <input type="file" id="setup-id-proof" required accept=".pdf,.jpg,.png" />
+        </div>
+        <button type="submit" class="btn btn-danger" style="width: 100%; margin-top: 1rem;">Complete Setup</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Org Complete Profile View -->
+  <div id="org-complete-profile-view" class="view-container hidden">
+    <div class="login-card" style="max-width: 500px;">
+      <div class="logo-container">
+        <div class="drop-icon">🩸</div>
+        <h2>BloodConnect</h2>
+      </div>
+      <p class="subtitle" style="margin-bottom: 2rem;">Please complete your organization profile.</p>
+      <div id="org-complete-profile-form">
+        <p id="org-cp-error" style="color:var(--blood-red); font-size:0.85rem; margin-bottom:1rem; display:none;">⚠️
+          Please fill in all required fields and upload files.</p>
+        <div class="input-group">
+          <label>Supervisor Name</label>
+          <input type="text" id="supervisorName" placeholder="e.g. Dr. Rakesh Kumar" />
+        </div>
+        <div class="input-group">
+          <label>Location</label>
+          <input type="text" id="orgLocation" placeholder="e.g. Mumbai" />
+        </div>
+        <div class="input-group">
+          <label>Emergency Contact</label>
+          <input type="number" id="orgContact" placeholder="e.g. 9876543210" />
+        </div>
+        <div class="input-group">
+          <label>Upload ID Proof (Aadhar/PAN)</label>
+          <input type="file" id="orgIdProof" accept=".pdf,.jpg,.png" />
+        </div>
+        <button onclick="saveOrgProfile()" class="btn btn-danger" style="width: 100%; margin-top: 1rem;">Save &
+          Continue</button>
+      </div>
+    </div>
+  </div>
+
+
+
+  <!-- Toast Notification -->
+  <div id="toast-container"></div>
+
+  <script src="./app.js"></script>
+</body>
+
+</html>
